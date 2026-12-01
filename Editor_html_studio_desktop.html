@@ -1,0 +1,1799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTML Studio Pro — Editor & Visualizador Desktop</title>
+  <style>
+    /* ==========================================================================
+       VARIÁVEIS DE TEMA (VS CODE / ONE DARK PRO)
+       ========================================================================== */
+    :root {
+      --bg-editor: #1e1e1e;
+      --bg-sidebar: #252526;
+      --bg-header: #2d2d30;
+      --bg-elevated: #333337;
+      --bg-hover: #3e3e42;
+      --bg-active-line: rgba(255, 255, 255, 0.05);
+      --border-color: #3c3c3c;
+      --border-subtle: #2b2b2b;
+
+      --text-primary: #d4d4d4;
+      --text-secondary: #969696;
+      --text-muted: #6e7681;
+
+      --accent-blue: #007acc;
+      --accent-blue-hover: #1f8ad2;
+      --accent-green: #2ea043;
+      --accent-orange: #d19a66;
+      --accent-red: #f14c4c;
+      --accent-yellow: #cca700;
+
+      /* Cores de Sintaxe (One Dark / VS Code Dark+) */
+      --syn-tag: #e06c75;         /* Tags HTML */
+      --syn-bracket: #abb2bf;     /* < > / */
+      --syn-attr: #d19a66;        /* Atributos */
+      --syn-string: #98c379;      /* Strings */
+      --syn-comment: #5c6370;     /* Comentários */
+      --syn-keyword: #c678dd;     /* Palavras-chave JS */
+      --syn-func: #61afef;        /* Funções JS */
+      --syn-number: #d19a66;      /* Números e unidades */
+      --syn-css-prop: #56b6c2;    /* Propriedades CSS */
+      --syn-doctype: #e5c07b;     /* <!DOCTYPE> */
+
+      /* Tipografia Monoespaçada Sincronizada */
+      --font-mono: 'Cascadia Code', 'Fira Code', Consolas, 'JetBrains Mono', 'Courier New', monospace;
+      --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --code-size: 14px;
+      --code-line-height: 22px;
+      --gutter-width: 54px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-editor);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       BARRA SUPERIOR (TOOLBAR DESKTOP)
+       ========================================================================== */
+    header.toolbar {
+      height: 46px;
+      background-color: var(--bg-header);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #ffffff;
+      padding-right: 8px;
+      border-right: 1px solid var(--border-color);
+    }
+
+    .brand-icon {
+      width: 22px;
+      height: 22px;
+      background: linear-gradient(135deg, #007acc, #38bdf8);
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Input editável do nome do arquivo */
+    .file-name-box {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-editor);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 2px 8px;
+      height: 28px;
+      transition: border-color 0.15s;
+    }
+
+    .file-name-box:focus-within {
+      border-color: var(--accent-blue);
+    }
+
+    .file-name-box svg {
+      width: 14px;
+      height: 14px;
+      color: var(--accent-orange);
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    #filename-input {
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      width: 145px;
+      outline: none;
+    }
+
+    /* Botões da Toolbar */
+    .btn {
+      height: 28px;
+      padding: 0 10px;
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      border-color: #555;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .btn-primary {
+      background-color: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+
+    .btn-run {
+      background-color: rgba(46, 160, 67, 0.18);
+      border-color: rgba(46, 160, 67, 0.5);
+      color: #56d364;
+    }
+
+    .btn-run:hover {
+      background-color: rgba(46, 160, 67, 0.3);
+    }
+
+    /* Grupo segmentado (Layout e Viewport) */
+    .segmented {
+      display: inline-flex;
+      background-color: var(--bg-editor);
+      border: 1px solid var(--border-color);
+      border-radius: 5px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      height: 22px;
+      padding: 0 8px;
+      background: transparent;
+      border: none;
+      border-radius: 3px;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .seg-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .seg-btn.active {
+      background-color: var(--bg-elevated);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+    }
+
+    .seg-btn svg {
+      width: 13px;
+      height: 13px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+    }
+
+    /* Checkbox estilizado Auto-Atualizar */
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 0 6px;
+    }
+
+    .toggle-label input {
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       ÁREA DE TRABALHO SPLIT-SCREEN (EDITOR + DIVISÓRIA + PREVIEW)
+       ========================================================================== */
+    main.workspace {
+      flex: 1;
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Painel Esquerdo: Editor */
+    #editor-pane {
+      width: 50%;
+      min-width: 180px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-editor);
+      position: relative;
+    }
+
+    .pane-header {
+      height: 30px;
+      background-color: var(--bg-sidebar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+    }
+
+    .editor-body {
+      flex: 1;
+      display: flex;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Numeração de Linhas */
+    #line-numbers {
+      width: var(--gutter-width);
+      background-color: var(--bg-editor);
+      border-right: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      line-height: var(--code-line-height);
+      padding: 14px 10px 40px 0;
+      text-align: right;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .line-num-item {
+      height: var(--code-line-height);
+      display: block;
+    }
+
+    .line-num-item.active-line-num {
+      color: #c6c6c6;
+      font-weight: 700;
+    }
+
+    /* Área de Código Sobreposta */
+    .code-wrapper {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Destaque visual da linha atual */
+    #active-line-highlight {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: var(--code-line-height);
+      background-color: var(--bg-active-line);
+      border-top: 1px solid rgba(255,255,255,0.03);
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      pointer-events: none;
+      z-index: 0;
+      top: 14px;
+    }
+
+    #code-input,
+    #code-highlight {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 14px 16px 40px 14px;
+      border: 0;
+      font-family: var(--font-mono);
+      font-size: var(--code-size);
+      line-height: var(--code-line-height);
+      letter-spacing: 0px;
+      tab-size: 2;
+      -moz-tab-size: 2;
+      white-space: pre;
+      overflow: auto;
+      word-wrap: normal;
+    }
+
+    #code-highlight {
+      z-index: 1;
+      pointer-events: none;
+      color: var(--text-primary);
+      background: transparent;
+    }
+
+    #code-highlight code {
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+      display: block;
+    }
+
+    #code-input {
+      z-index: 2;
+      color: transparent;
+      background: transparent;
+      caret-color: #528bff;
+      resize: none;
+      outline: none;
+      user-select: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    #code-input::selection {
+      background: rgba(38, 79, 120, 0.75);
+      color: transparent;
+    }
+
+    /* Scrollbars customizadas estilo VS Code */
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(121, 121, 121, 0.35);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(121, 121, 121, 0.55);
+    }
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+
+    /* Classes de cores de sintaxe */
+    .tok-comment { color: var(--syn-comment); font-style: italic; }
+    .tok-doctype { color: var(--syn-doctype); font-weight: 600; }
+    .tok-bracket { color: var(--syn-bracket); }
+    .tok-tag { color: var(--syn-tag); }
+    .tok-attr { color: var(--syn-attr); }
+    .tok-string { color: var(--syn-string); }
+    .tok-keyword { color: var(--syn-keyword); font-weight: 500; }
+    .tok-func { color: var(--syn-func); }
+    .tok-number { color: var(--syn-number); }
+    .tok-css-prop { color: var(--syn-css-prop); }
+
+    /* ==========================================================================
+       DIVISÓRIA CENTRAL ARRASTÁVEL (SPLITTER)
+       ========================================================================== */
+    #resizer {
+      width: 5px;
+      background-color: var(--border-color);
+      cursor: col-resize;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 20;
+      transition: background-color 0.15s;
+    }
+
+    #resizer:hover,
+    #resizer.dragging {
+      background-color: var(--accent-blue);
+    }
+
+    /* ==========================================================================
+       PAINEL DIREITO: VISUALIZADOR & CONSOLE DE DEBUG
+       ========================================================================== */
+    #preview-pane {
+      flex: 1;
+      min-width: 200px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background-color: #141414;
+      position: relative;
+    }
+
+    .viewport-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .viewport-badge {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: var(--bg-editor);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .preview-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      background-image: radial-gradient(#2c2c2c 1px, transparent 1px);
+      background-size: 16px 16px;
+      padding: 0;
+      position: relative;
+    }
+
+    .preview-stage.framed {
+      padding: 20px;
+    }
+
+    #preview-frame {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background-color: #ffffff;
+      transition: width 0.25s ease, height 0.25s ease;
+    }
+
+    .preview-stage.framed #preview-frame {
+      border-radius: 10px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65);
+      border: 1px solid #3c3c3c;
+    }
+
+    /* Overlay invisível durante o arraste do resizer para o iframe não roubar eventos do mouse */
+    .iframe-shield {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      display: none;
+    }
+    .iframe-shield.active {
+      display: block;
+    }
+
+    /* ==========================================================================
+       CONSOLE INTEGRADO (RECOLHÍVEL NO PAINEL DIREITO)
+       ========================================================================== */
+    #console-panel {
+      height: 150px;
+      background-color: var(--bg-editor);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    #console-panel.collapsed {
+      height: 28px;
+    }
+
+    .console-header {
+      height: 28px;
+      background-color: var(--bg-sidebar);
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .console-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .log-count {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      padding: 1px 6px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .log-count.has-error {
+      background: rgba(241, 76, 76, 0.25);
+      color: var(--accent-red);
+    }
+
+    .console-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-mini {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: var(--bg-hover);
+      color: var(--text-primary);
+    }
+
+    #console-logs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      user-select: text;
+    }
+
+    #console-panel.collapsed #console-logs {
+      display: none;
+    }
+
+    .log-entry {
+      padding: 3px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      display: flex;
+      gap: 8px;
+      word-break: break-word;
+    }
+
+    .log-entry.log-warn {
+      color: #cca700;
+      background: rgba(204, 167, 0, 0.06);
+    }
+
+    .log-entry.log-error {
+      color: #f14c4c;
+      background: rgba(241, 76, 76, 0.08);
+    }
+
+    .log-time {
+      color: var(--text-muted);
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       BARRA DE STATUS INFERIOR (ESTILO VS CODE)
+       ========================================================================== */
+    footer.statusbar {
+      height: 24px;
+      background-color: var(--accent-blue);
+      color: #ffffff;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .status-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .status-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* ==========================================================================
+       OVERLAY DE DRAG & DROP E MODAIS CUSTOMIZADOS
+       ========================================================================== */
+    #drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 122, 204, 0.25);
+      backdrop-filter: blur(3px);
+      border: 3px dashed var(--accent-blue);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    #drop-overlay.active {
+      display: flex;
+    }
+
+    .drop-card {
+      background: var(--bg-header);
+      border: 1px solid var(--accent-blue);
+      padding: 24px 36px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    }
+
+    .drop-card h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .drop-card p {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Modal de Confirmação */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 120;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--bg-header);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 400px;
+      max-width: 92vw;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.65);
+    }
+
+    .modal-box h3 {
+      font-size: 15px;
+      color: #fff;
+      margin-bottom: 8px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+
+    .modal-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Toast discreto */
+    #toast {
+      position: fixed;
+      bottom: 34px;
+      right: 16px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 150;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Utilitários de Visibilidade de Layout */
+    .hidden-pane {
+      display: none !important;
+    }
+    .full-pane {
+      width: 100% !important;
+      flex: 1 !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Input oculto para abrir arquivos do computador -->
+  <input type="file" id="file-input" accept=".html,.htm,.txt,.css,.js,text/html,text/plain" style="display:none">
+
+  <!-- Overlay de Arrastar e Soltar (Drag & Drop) -->
+  <div id="drop-overlay">
+    <div class="drop-card">
+      <h3>Solte o arquivo para abrir no Editor</h3>
+      <p>Suporta arquivos .html, .htm, .txt, .css ou .js</p>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       BARRA SUPERIOR (TOOLBAR)
+       ======================================================================== -->
+  <header class="toolbar">
+    <!-- Esquerda: Marca, Arquivo e Ações de Disco -->
+    <div class="toolbar-group">
+      <div class="brand">
+        <div class="brand-icon">&lt;/&gt;</div>
+        <span>HTML Studio</span>
+      </div>
+
+      <div class="file-name-box" title="Nome do arquivo ao salvar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>
+        <input type="text" id="filename-input" value="index.html" spellcheck="false">
+      </div>
+
+      <button class="btn" id="btn-new" title="Novo documento HTML5">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>Novo</span>
+      </button>
+
+      <button class="btn" id="btn-open" title="Abrir arquivo do PC (Ctrl+O)">
+        <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Abrir</span>
+      </button>
+
+      <button class="btn btn-primary" id="btn-save" title="Salvar arquivo HTML (Ctrl+S)">
+        <svg viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Salvar</span>
+      </button>
+
+      <button class="btn" id="btn-format" title="Formatar / Indentar código HTML">
+        <svg viewBox="0 0 24 24"><line x1="21" y1="10" x2="7" y2="10"/><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="14" x2="3" y2="14"/><line x1="21" y1="18" x2="7" y2="18"/></svg>
+        <span>Formatar</span>
+      </button>
+    </div>
+
+    <!-- Centro: Alternância de Layout (Dividido / Código / Preview) -->
+    <div class="toolbar-group">
+      <div class="segmented" role="group" aria-label="Modo de visualização">
+        <button class="seg-btn active" data-layout="split" title="Código e Preview lado a lado">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+          <span>Dividido</span>
+        </button>
+        <button class="seg-btn" data-layout="code" title="Apenas Editor de Código">
+          <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+          <span>Código</span>
+        </button>
+        <button class="seg-btn" data-layout="preview" title="Apenas Visualização">
+          <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span>Preview</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Direita: Execução e Auto-Atualizar -->
+    <div class="toolbar-group">
+      <label class="toggle-label" title="Atualiza a página automaticamente ao digitar">
+        <input type="checkbox" id="auto-run-check" checked>
+        <span>Auto-Atualizar</span>
+      </label>
+
+      <button class="btn btn-run" id="btn-run" title="Executar código agora (Ctrl+Enter)">
+        <svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        <span>Executar</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       ÁREA PRINCIPAL SPLIT-SCREEN
+       ======================================================================== -->
+  <main class="workspace" id="workspace">
+    <!-- PAINEL ESQUERDO: EDITOR -->
+    <section id="editor-pane">
+      <div class="pane-header">
+        <span>Editor HTML / CSS / JS</span>
+        <button class="btn-mini" id="btn-copy-code" title="Copiar todo o código">Copiar Código</button>
+      </div>
+
+      <div class="editor-body">
+        <div id="line-numbers" aria-hidden="true"></div>
+        <div class="code-wrapper" id="code-wrapper">
+          <div id="active-line-highlight"></div>
+          <pre id="code-highlight" aria-hidden="true"><code id="code-output"></code></pre>
+          <textarea id="code-input" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escreva ou cole seu código HTML aqui..."></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- DIVISÓRIA ARRASTÁVEL -->
+    <div id="resizer" title="Arraste para redimensionar os painéis"></div>
+
+    <!-- PAINEL DIREITO: PREVIEW + CONSOLE -->
+    <section id="preview-pane">
+      <div class="pane-header">
+        <div class="viewport-controls">
+          <span>Visualização ao Vivo</span>
+          <span class="viewport-badge" id="viewport-label">100%</span>
+        </div>
+
+        <!-- Seletor de Dispositivo (Desktop / Tablet / Mobile) -->
+        <div class="segmented">
+          <button class="seg-btn active" data-viewport="100%" title="Tela Cheia (Desktop)">
+            <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span>Desktop</span>
+          </button>
+          <button class="seg-btn" data-viewport="768px" title="Simular Tablet (768px)">
+            <svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Tablet</span>
+          </button>
+          <button class="seg-btn" data-viewport="375px" title="Simular Celular (375px)">
+            <svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+            <span>Celular</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Palco do Iframe -->
+      <div class="preview-stage" id="preview-stage">
+        <div class="iframe-shield" id="iframe-shield"></div>
+        <iframe id="preview-frame" sandbox="allow-scripts allow-modals allow-forms allow-popups allow-same-origin"></iframe>
+      </div>
+
+      <!-- Console de Logs / Erros Integrado -->
+      <div id="console-panel">
+        <div class="console-header" id="console-toggle">
+          <div class="console-title-wrap">
+            <span>CONSOLE</span>
+            <span class="log-count" id="log-count">0</span>
+          </div>
+          <div class="console-actions">
+            <button class="btn-mini" id="btn-clear-console" title="Limpar console">Limpar</button>
+            <span id="console-chevron">▼</span>
+          </div>
+        </div>
+        <div id="console-logs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       BARRA DE STATUS INFERIOR (ESTILO VS CODE)
+       ======================================================================== -->
+  <footer class="statusbar">
+    <div class="status-group">
+      <span class="status-item" id="status-save">● Salvo localmente</span>
+      <span class="status-item" id="status-stats">0 linhas · 0 caracteres</span>
+    </div>
+    <div class="status-group">
+      <span class="status-item" id="status-cursor">Ln 1, Col 1</span>
+      <span class="status-item">Espaços: 2</span>
+      <span class="status-item">UTF-8</span>
+      <span class="status-item">HTML5</span>
+    </div>
+  </footer>
+
+  <!-- Modal de Confirmação para Novo Documento -->
+  <div class="modal-backdrop" id="new-modal">
+    <div class="modal-box">
+      <h3>Criar Novo Documento HTML?</h3>
+      <p>O código atual será substituído pelo modelo HTML5 padrão. Certifique-se de ter salvado seu arquivo se desejar mantê-lo.</p>
+      <div class="modal-buttons">
+        <button class="btn" id="cancel-new">Cancelar</button>
+        <button class="btn btn-primary" id="confirm-new">Criar Novo</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificação Toast -->
+  <div id="toast"></div>
+
+  <script>
+    (function() {
+      // ========================================================================
+      // TEMPLATE HTML5 INICIAL
+      // ========================================================================
+      const DEFAULT_HTML = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projeto Desktop HTML5</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 16px;
+      padding: 36px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+    h1 {
+      font-size: 2rem;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #cbd5e1;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+    .btn-demo {
+      background: #0ea5e9;
+      color: #ffffff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .btn-demo:hover {
+      background: #0284c7;
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body>
+  <!-- Exemplo interativo -->
+  <div class="container">
+    <h1>HTML Studio Pro</h1>
+    <p>Edite o código à esquerda, arraste a divisória central para ajustar o espaço ou teste em <strong>Tablet</strong> e <strong>Celular</strong> na barra acima.</p>
+    <button class="btn-demo" onclick="testarConsole()">Testar Interação &amp; Console</button>
+  </div>
+
+  <script>
+    let cliques = 0;
+    function testarConsole() {
+      cliques++;
+      console.log('Botão clicado ' + cliques + 'x às ' + new Date().toLocaleTimeString());
+      document.querySelector('h1').style.color = cliques % 2 === 0 ? '#38bdf8' : '#4ade80';
+    }
+  <\/script>
+</body>
+</html>`;
+
+      // ========================================================================
+      // REFERÊNCIAS DO DOM E ESTADO
+      // ========================================================================
+      const codeInput = document.getElementById('code-input');
+      const codeOutput = document.getElementById('code-output');
+      const codeHighlight = document.getElementById('code-highlight');
+      const lineNumbers = document.getElementById('line-numbers');
+      const activeLineHighlight = document.getElementById('active-line-highlight');
+
+      const editorPane = document.getElementById('editor-pane');
+      const previewPane = document.getElementById('preview-pane');
+      const resizer = document.getElementById('resizer');
+      const workspace = document.getElementById('workspace');
+      const iframeShield = document.getElementById('iframe-shield');
+
+      const previewStage = document.getElementById('preview-stage');
+      const previewFrame = document.getElementById('preview-frame');
+      const viewportLabel = document.getElementById('viewport-label');
+
+      const filenameInput = document.getElementById('filename-input');
+      const fileInput = document.getElementById('file-input');
+      const autoRunCheck = document.getElementById('auto-run-check');
+
+      const statusSave = document.getElementById('status-save');
+      const statusStats = document.getElementById('status-stats');
+      const statusCursor = document.getElementById('status-cursor');
+
+      const consolePanel = document.getElementById('console-panel');
+      const consoleLogs = document.getElementById('console-logs');
+      const logCountEl = document.getElementById('log-count');
+      const consoleChevron = document.getElementById('console-chevron');
+
+      const STORAGE_CODE_KEY = 'html_studio_desktop_code_v1';
+      const STORAGE_NAME_KEY = 'html_studio_desktop_name_v1';
+
+      let debounceTimer = null;
+      let logCounter = 0;
+      let errorCounter = 0;
+      let toastTimer = null;
+
+      // ========================================================================
+      // NOTIFICAÇÕES (TOAST)
+      // ========================================================================
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      // ========================================================================
+      // MOTOR DE SYNTAX HIGHLIGHTING (HTML + CSS + JS)
+      // ========================================================================
+      function escapeHtml(str) {
+        return str
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;');
+      }
+
+      function highlightSyntax(rawCode) {
+        let code = escapeHtml(rawCode);
+        const tokens = [];
+        const stash = (html) => {
+          const key = `\u0000T${tokens.length}\u0000`;
+          tokens.push(html);
+          return key;
+        };
+
+        // 1. Comentários HTML <!-- ... -->
+        code = code.replace(/(&lt;!--[\s\S]*?--&gt;)/g, m =>
+          stash(`<span class="tok-comment">${m}</span>`)
+        );
+
+        // 2. Comentários de bloco CSS/JS /* ... */
+        code = code.replace(/(\/\*[\s\S]*?\*\/)/g, m =>
+          stash(`<span class="tok-comment">${m}</span>`)
+        );
+
+        // 3. Comentários de linha JS // ...
+        code = code.replace(/(^|[^:])(\/\/[^\n]*)/g, (m, pre, cmt) =>
+          pre + stash(`<span class="tok-comment">${cmt}</span>`)
+        );
+
+        // 4. <!DOCTYPE html>
+        code = code.replace(/(&lt;!DOCTYPE\s+[^&]*&gt;)/gi, m =>
+          stash(`<span class="tok-doctype">${m}</span>`)
+        );
+
+        // 5. Tags HTML e Atributos
+        code = code.replace(/(&lt;\/?)([a-zA-Z0-9-]+)((?:\s+[^&]*?)?)(\/?&gt;)/g, (match, open, tag, attrs, close) => {
+          let attrHtml = attrs;
+          if (attrs) {
+            attrHtml = attrHtml.replace(/(".*?"|'.*?')/g, s =>
+              stash(`<span class="tok-string">${s}</span>`)
+            );
+            attrHtml = attrHtml.replace(/\b([a-zA-Z0-9-:@]+)(?=\s*=)/g, a =>
+              stash(`<span class="tok-attr">${a}</span>`)
+            );
+          }
+          return (
+            stash(`<span class="tok-bracket">${open}</span>`) +
+            stash(`<span class="tok-tag">${tag}</span>`) +
+            attrHtml +
+            stash(`<span class="tok-bracket">${close}</span>`)
+          );
+        });
+
+        // 6. Strings restantes (JS / CSS)
+        code = code.replace(/(".*?"|'.*?'|`[\s\S]*?`)/g, m =>
+          stash(`<span class="tok-string">${m}</span>`)
+        );
+
+        // 7. Propriedades CSS (ex: background-color:)
+        code = code.replace(/\b([a-z-]+)(?=\s*:)/g, m =>
+          stash(`<span class="tok-css-prop">${m}</span>`)
+        );
+
+        // 8. Palavras-chave JS
+        code = code.replace(/\b(const|let|var|function|return|if|else|for|while|switch|case|break|continue|new|try|catch|finally|throw|async|await|class|extends|import|export|from|default|typeof|instanceof|true|false|null|undefined|this)\b/g, m =>
+          stash(`<span class="tok-keyword">${m}</span>`)
+        );
+
+        // 9. Funções JS
+        code = code.replace(/\b([a-zA-Z_$][a-zA-Z0-9_$]*)(?=\s*\()/g, m =>
+          stash(`<span class="tok-func">${m}</span>`)
+        );
+
+        // 10. Números e unidades CSS
+        code = code.replace(/\b(\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|deg|s|ms)?)\b/g, m =>
+          stash(`<span class="tok-number">${m}</span>`)
+        );
+
+        // Restaura tokens
+        code = code.replace(/\u0000T(\d+)\u0000/g, (_, i) => tokens[Number(i)]);
+
+        if (rawCode.endsWith('\n')) {
+          code += ' ';
+        }
+        return code;
+      }
+
+      // ========================================================================
+      // ATUALIZAÇÃO DO EDITOR, LINHAS, CURSOR E STATUS BAR
+      // ========================================================================
+      function updateCursorAndActiveLine() {
+        const val = codeInput.value;
+        const pos = codeInput.selectionStart || 0;
+        const textBefore = val.substring(0, pos);
+        const linesBefore = textBefore.split('\n');
+        const currentLine = linesBefore.length;
+        const currentCol = linesBefore[linesBefore.length - 1].length + 1;
+
+        statusCursor.textContent = `Ln ${currentLine}, Col ${currentCol}`;
+
+        // Posiciona o destaque da linha atual levando em conta o scroll
+        const lineHeight = 22;
+        const paddingTop = 14;
+        const topOffset = paddingTop + (currentLine - 1) * lineHeight - codeInput.scrollTop;
+        activeLineHighlight.style.top = `${topOffset}px`;
+
+        // Destaca o número da linha atual na calha
+        const items = lineNumbers.children;
+        for (let i = 0; i < items.length; i++) {
+          if (i === currentLine - 1) {
+            items[i].classList.add('active-line-num');
+          } else {
+            items[i].classList.remove('active-line-num');
+          }
+        }
+      }
+
+      function renderLineNumbers(lineCount) {
+        const currentCount = lineNumbers.children.length;
+        if (currentCount === lineCount) return;
+
+        let html = '';
+        for (let i = 1; i <= lineCount; i++) {
+          html += `<span class="line-num-item">${i}</span>`;
+        }
+        lineNumbers.innerHTML = html;
+      }
+
+      function onCodeChanged(forcePreview = false) {
+        const val = codeInput.value;
+        codeOutput.innerHTML = highlightSyntax(val);
+
+        const linesCount = val.split('\n').length;
+        renderLineNumbers(linesCount);
+        updateCursorAndActiveLine();
+
+        statusStats.textContent = `${linesCount} ${linesCount === 1 ? 'linha' : 'linhas'} · ${val.length} caracteres`;
+
+        // Auto-save no localStorage
+        statusSave.textContent = '● Salvando...';
+        try {
+          localStorage.setItem(STORAGE_CODE_KEY, val);
+          statusSave.textContent = '● Salvo localmente';
+        } catch (e) {
+          statusSave.textContent = '● Sem espaço local';
+        }
+
+        // Atualização do Live Preview com debounce
+        if (forcePreview) {
+          clearTimeout(debounceTimer);
+          runPreview();
+        } else if (autoRunCheck.checked) {
+          clearTimeout(debounceTimer);
+          debounceTimer = setTimeout(runPreview, 300);
+        }
+      }
+
+      function syncScroll() {
+        codeHighlight.scrollTop = codeInput.scrollTop;
+        codeHighlight.scrollLeft = codeInput.scrollLeft;
+        lineNumbers.scrollTop = codeInput.scrollTop;
+        updateCursorAndActiveLine();
+      }
+
+      codeInput.addEventListener('input', () => onCodeChanged(false));
+      codeInput.addEventListener('scroll', syncScroll);
+      codeInput.addEventListener('click', updateCursorAndActiveLine);
+      codeInput.addEventListener('keyup', updateCursorAndActiveLine);
+
+      // ========================================================================
+      // RECURSOS AVANÇADOS DE TECLADO (TAB, SHIFT+TAB, AUTO-INDENT, PARES)
+      // ========================================================================
+      const AUTO_PAIRS = {
+        '"': '"',
+        "'": "'",
+        '(': ')',
+        '[': ']',
+        '{': '}'
+      };
+
+      codeInput.addEventListener('keydown', function(e) {
+        const start = this.selectionStart;
+        const end = this.selectionEnd;
+        const val = this.value;
+
+        // 1. TAB e SHIFT+TAB (Indentação simples e multi-linha)
+        if (e.key === 'Tab') {
+          e.preventDefault();
+
+          if (start === end && !e.shiftKey) {
+            // Inserção simples de 2 espaços
+            this.value = val.substring(0, start) + '  ' + val.substring(end);
+            this.selectionStart = this.selectionEnd = start + 2;
+            onCodeChanged(false);
+            return;
+          }
+
+          // Seleção de bloco / múltiplas linhas
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          let lineEnd = val.indexOf('\n', end);
+          if (lineEnd === -1) lineEnd = val.length;
+
+          const selectedBlock = val.substring(lineStart, lineEnd);
+          const lines = selectedBlock.split('\n');
+          let diffStart = 0;
+          let diffTotal = 0;
+
+          const newLines = lines.map((line, idx) => {
+            if (e.shiftKey) {
+              // Remove até 2 espaços no início
+              const removed = line.match(/^ {1,2}/);
+              const count = removed ? removed[0].length : 0;
+              if (idx === 0) diffStart = -count;
+              diffTotal -= count;
+              return line.substring(count);
+            } else {
+              // Adiciona 2 espaços no início
+              if (idx === 0) diffStart = 2;
+              diffTotal += 2;
+              return '  ' + line;
+            }
+          });
+
+          this.value = val.substring(0, lineStart) + newLines.join('\n') + val.substring(lineEnd);
+          this.selectionStart = Math.max(lineStart, start + diffStart);
+          this.selectionEnd = Math.max(this.selectionStart, end + diffTotal);
+          onCodeChanged(false);
+          return;
+        }
+
+        // 2. ENTER com Auto-Indentação inteligente
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+          const currentLine = val.substring(lineStart, start);
+          const indentMatch = currentLine.match(/^\s*/);
+          let indent = indentMatch ? indentMatch[0] : '';
+
+          const trimmedBefore = val.substring(0, start).trimEnd();
+          const charBefore = trimmedBefore.slice(-1);
+          const charAfter = val.substring(end).trimStart().charAt(0);
+
+          // Aumenta indentação após '{' ou tag HTML de abertura (ex: <div>)
+          const opensTag = /<([a-zA-Z0-9-]+)(?:\s[^>]*)?>$/.test(trimmedBefore) &&
+                           !/<\/[^>]+>$/.test(trimmedBefore) &&
+                           !/<(br|hr|img|input|meta|link|source|track|wbr)\b[^>]*>$/i.test(trimmedBefore);
+
+          if (charBefore === '{' || opensTag) {
+            const extraIndent = indent + '  ';
+            if (charBefore === '{' && charAfter === '}') {
+              // Quebra chave em 3 linhas mantendo fechamento alinhado
+              const insert = `\n${extraIndent}\n${indent}`;
+              this.value = val.substring(0, start) + insert + val.substring(end);
+              this.selectionStart = this.selectionEnd = start + 1 + extraIndent.length;
+            } else {
+              const insert = `\n${extraIndent}`;
+              this.value = val.substring(0, start) + insert + val.substring(end);
+              this.selectionStart = this.selectionEnd = start + insert.length;
+            }
+          } else {
+            const insert = `\n${indent}`;
+            this.value = val.substring(0, start) + insert + val.substring(end);
+            this.selectionStart = this.selectionEnd = start + insert.length;
+          }
+
+          onCodeChanged(false);
+          return;
+        }
+
+        // 3. Fechamento inteligente de pares (", ', (, [, {)
+        if (AUTO_PAIRS[e.key] && !e.ctrlKey && !e.metaKey && !e.altKey) {
+          const closeChar = AUTO_PAIRS[e.key];
+          if (start !== end) {
+            // Envolve o texto selecionado
+            e.preventDefault();
+            const selected = val.substring(start, end);
+            this.value = val.substring(0, start) + e.key + selected + closeChar + val.substring(end);
+            this.selectionStart = start + 1;
+            this.selectionEnd = end + 1;
+            onCodeChanged(false);
+          } else {
+            // Só fecha automaticamente se o próximo caractere for espaço, quebra de linha ou fechamento
+            const nextChar = val.charAt(start);
+            if (!nextChar || /[\s\)\]\}>;,]/.test(nextChar)) {
+              e.preventDefault();
+              this.value = val.substring(0, start) + e.key + closeChar + val.substring(end);
+              this.selectionStart = this.selectionEnd = start + 1;
+              onCodeChanged(false);
+            }
+          }
+        }
+      });
+
+      // ========================================================================
+      // ATALHOS GLOBAIS DE TECLADO (CTRL+S, CTRL+O, CTRL+ENTER)
+      // ========================================================================
+      window.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveFile();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+          e.preventDefault();
+          fileInput.click();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          runPreview();
+          showToast('Preview atualizado');
+        }
+      });
+
+      // ========================================================================
+      // LIVE PREVIEW + INJEÇÃO DE CAPTURA DE CONSOLE DO IFRAME
+      // ========================================================================
+      function clearConsole() {
+        consoleLogs.innerHTML = '';
+        logCounter = 0;
+        errorCounter = 0;
+        updateConsoleBadge();
+      }
+
+      function updateConsoleBadge() {
+        logCountEl.textContent = logCounter;
+        if (errorCounter > 0) {
+          logCountEl.classList.add('has-error');
+        } else {
+          logCountEl.classList.remove('has-error');
+        }
+      }
+
+      function appendConsoleLog(type, args) {
+        logCounter++;
+        if (type === 'error') errorCounter++;
+        updateConsoleBadge();
+
+        const entry = document.createElement('div');
+        entry.className = `log-entry log-${type}`;
+
+        const time = new Date().toLocaleTimeString('pt-BR', { hour12: false });
+        const msg = args.map(item => {
+          if (typeof item === 'object' && item !== null) {
+            try { return JSON.stringify(item); } catch (e) { return String(item); }
+          }
+          return String(item);
+        }).join(' ');
+
+        entry.innerHTML = `<span class="log-time">[${time}]</span><span>${escapeHtml(msg)}</span>`;
+        consoleLogs.appendChild(entry);
+        consoleLogs.scrollTop = consoleLogs.scrollHeight;
+      }
+
+      window.addEventListener('message', function(event) {
+        if (event.data && event.data.source === 'html-studio-preview') {
+          appendConsoleLog(event.data.level, event.data.args);
+        }
+      });
+
+      function runPreview() {
+        clearConsole();
+        const userCode = codeInput.value;
+
+        // Script injetado no início do documento para interceptar console.* e erros
+        const consoleInterceptor = `<script>
+(function(){
+  const send = (level, args) => {
+    try {
+      window.parent.postMessage({
+        source: 'html-studio-preview',
+        level: level,
+        args: Array.from(args).map(a => typeof a === 'object' ? JSON.stringify(a) : String(a))
+      }, '*');
+    } catch(e) {}
+  };
+  ['log', 'warn', 'error', 'info'].forEach(fn => {
+    const orig = console[fn];
+    console[fn] = function() {
+      send(fn === 'info' ? 'log' : fn, arguments);
+      if (orig) orig.apply(console, arguments);
+    };
+  });
+  window.addEventListener('error', function(e) {
+    send('error', [e.message + (e.lineno ? ' (Linha ' + e.lineno + ')' : '')]);
+  });
+})();
+<\/script>`;
+
+        // Injeta logo após <head> se existir, ou no topo do documento
+        let finalHtml = userCode;
+        if (/<head[^>]*>/i.test(userCode)) {
+          finalHtml = userCode.replace(/<head[^>]*>/i, match => match + '\n' + consoleInterceptor);
+        } else {
+          finalHtml = consoleInterceptor + '\n' + userCode;
+        }
+
+        previewFrame.srcdoc = finalHtml;
+      }
+
+      document.getElementById('btn-run').addEventListener('click', () => {
+        runPreview();
+        showToast('Código executado');
+      });
+
+      // Toggle abrir/fechar Console
+      document.getElementById('console-toggle').addEventListener('click', (e) => {
+        if (e.target.id === 'btn-clear-console') return;
+        consolePanel.classList.toggle('collapsed');
+        consoleChevron.textContent = consolePanel.classList.contains('collapsed') ? '▲' : '▼';
+      });
+
+      document.getElementById('btn-clear-console').addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearConsole();
+      });
+
+      // ========================================================================
+      // REDIMENSIONAMENTO SPLIT-SCREEN (ARRRASTAR DIVISÓRIA CENTRAL)
+      // ========================================================================
+      let isResizing = false;
+
+      resizer.addEventListener('mousedown', (e) => {
+        isResizing = true;
+        resizer.classList.add('dragging');
+        iframeShield.classList.add('active');
+        document.body.style.cursor = 'col-resize';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isResizing) return;
+        const rect = workspace.getBoundingClientRect();
+        const offsetX = e.clientX - rect.left;
+        const percentage = (offsetX / rect.width) * 100;
+
+        if (percentage >= 15 && percentage <= 85) {
+          editorPane.style.width = `${percentage}%`;
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isResizing) return;
+        isResizing = false;
+        resizer.classList.remove('dragging');
+        iframeShield.classList.remove('active');
+        document.body.style.cursor = '';
+      });
+
+      // ========================================================================
+      // ALTERNÂNCIA DE LAYOUT (DIVIDIDO / CÓDIGO / PREVIEW) E VIEWPORT
+      // ========================================================================
+      document.querySelectorAll('[data-layout]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-layout]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const mode = btn.getAttribute('data-layout');
+          editorPane.classList.remove('hidden-pane', 'full-pane');
+          previewPane.classList.remove('hidden-pane', 'full-pane');
+          resizer.classList.remove('hidden-pane');
+
+          if (mode === 'code') {
+            previewPane.classList.add('hidden-pane');
+            resizer.classList.add('hidden-pane');
+            editorPane.classList.add('full-pane');
+          } else if (mode === 'preview') {
+            editorPane.classList.add('hidden-pane');
+            resizer.classList.add('hidden-pane');
+            previewPane.classList.add('full-pane');
+            runPreview();
+          } else {
+            editorPane.style.width = '50%';
+          }
+        });
+      });
+
+      // Seletor de Viewport (Desktop 100%, Tablet 768px, Celular 375px)
+      document.querySelectorAll('[data-viewport]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('[data-viewport]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+
+          const vp = btn.getAttribute('data-viewport');
+          viewportLabel.textContent = vp;
+
+          if (vp === '100%') {
+            previewStage.classList.remove('framed');
+            previewFrame.style.width = '100%';
+            previewFrame.style.height = '100%';
+          } else {
+            previewStage.classList.add('framed');
+            previewFrame.style.width = vp;
+            previewFrame.style.height = vp === '375px' ? '667px' : '90%';
+          }
+        });
+      });
+
+      // ========================================================================
+      // GERENCIAMENTO DE ARQUIVOS (NOVO, ABRIR, DRAG & DROP, SALVAR, FORMATAR)
+      // ========================================================================
+      filenameInput.addEventListener('change', () => {
+        const clean = filenameInput.value.trim() || 'index.html';
+        filenameInput.value = clean;
+        try { localStorage.setItem(STORAGE_NAME_KEY, clean); } catch (e) {}
+      });
+
+      // Novo Documento
+      const newModal = document.getElementById('new-modal');
+      document.getElementById('btn-new').addEventListener('click', () => {
+        newModal.classList.add('open');
+      });
+      document.getElementById('cancel-new').addEventListener('click', () => {
+        newModal.classList.remove('open');
+      });
+      document.getElementById('confirm-new').addEventListener('click', () => {
+        codeInput.value = DEFAULT_HTML;
+        filenameInput.value = 'index.html';
+        try { localStorage.setItem(STORAGE_NAME_KEY, 'index.html'); } catch (e) {}
+        onCodeChanged(true);
+        newModal.classList.remove('open');
+        showToast('Novo modelo HTML5 carregado');
+      });
+
+      // Abrir Arquivo
+      function loadFileObject(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (evt) => {
+          codeInput.value = evt.target.result;
+          filenameInput.value = file.name;
+          try { localStorage.setItem(STORAGE_NAME_KEY, file.name); } catch (e) {}
+          onCodeChanged(true);
+          showToast(`Arquivo "${file.name}" carregado`);
+        };
+        reader.readAsText(file);
+      }
+
+      document.getElementById('btn-open').addEventListener('click', () => {
+        fileInput.value = '';
+        fileInput.click();
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        loadFileObject(e.target.files[0]);
+      });
+
+      // Drag & Drop de arquivos na janela
+      const dropOverlay = document.getElementById('drop-overlay');
+      let dragDepth = 0;
+
+      window.addEventListener('dragenter', (e) => {
+        e.preventDefault();
+        dragDepth++;
+        dropOverlay.classList.add('active');
+      });
+
+      window.addEventListener('dragover', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('dragleave', () => {
+        dragDepth--;
+        if (dragDepth <= 0) {
+          dragDepth = 0;
+          dropOverlay.classList.remove('active');
+        }
+      });
+
+      window.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dragDepth = 0;
+        dropOverlay.classList.remove('active');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          loadFileObject(e.dataTransfer.files[0]);
+        }
+      });
+
+      // Salvar Arquivo (File System Access API com fallback para Download tradicional)
+      async function saveFile() {
+        let filename = filenameInput.value.trim() || 'index.html';
+        if (!/\.(html|htm|txt|css|js)$/i.test(filename)) {
+          filename += '.html';
+          filenameInput.value = filename;
+        }
+
+        const content = codeInput.value;
+
+        if ('showSaveFilePicker' in window) {
+          try {
+            const handle = await window.showSaveFilePicker({
+              suggestedName: filename,
+              types: [{
+                description: 'Arquivo HTML',
+                accept: { 'text/html': ['.html', '.htm'] }
+              }]
+            });
+            const writable = await handle.createWritable();
+            await writable.write(content);
+            await writable.close();
+            filenameInput.value = handle.name;
+            showToast(`Salvo em "${handle.name}"`);
+            return;
+          } catch (err) {
+            if (err.name === 'AbortError') return;
+            // Se falhar (ex: iframe sandbox), cai no download padrão abaixo
+          }
+        }
+
+        const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`Arquivo "${filename}" baixado`);
+      }
+
+      document.getElementById('btn-save').addEventListener('click', saveFile);
+
+      // Copiar Código
+      document.getElementById('btn-copy-code').addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = codeInput.value;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        showToast('Código copiado para a área de transferência');
+      });
+
+      // Formatador Básico de HTML
+      function formatHtmlCode(html) {
+        const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr', '!doctype']);
+        const formatted = html
+          .replace(/>\s+</g, '>\n<')
+          .trim();
+
+        const lines = formatted.split('\n');
+        let indentLevel = 0;
+        const result = [];
+
+        for (let rawLine of lines) {
+          const line = rawLine.trim();
+          if (!line) continue;
+
+          // Se a linha começa com tag de fechamento </...>, reduz indentação antes de imprimir
+          if (/^<\//.test(line)) {
+            indentLevel = Math.max(0, indentLevel - 1);
+          }
+
+          result.push('  '.repeat(indentLevel) + line);
+
+          // Verifica se abre uma tag que não fecha na mesma linha e não é void tag
+          const openMatch = line.match(/^<([a-zA-Z0-9!-]+)(?:\s[^>]*)?>$/);
+          if (openMatch && !line.endsWith('/>')) {
+            const tagName = openMatch[1].toLowerCase();
+            if (!voidTags.has(tagName) && !line.startsWith('<!--')) {
+              indentLevel++;
+            }
+          }
+        }
+        return result.join('\n');
+      }
+
+      document.getElementById('btn-format').addEventListener('click', () => {
+        codeInput.value = formatHtmlCode(codeInput.value);
+        onCodeChanged(true);
+        showToast('Código formatado');
+      });
+
+      // ========================================================================
+      // INICIALIZAÇÃO
+      // ========================================================================
+      function init() {
+        try {
+          const savedCode = localStorage.getItem(STORAGE_CODE_KEY);
+          const savedName = localStorage.getItem(STORAGE_NAME_KEY);
+          if (savedName) filenameInput.value = savedName;
+          codeInput.value = savedCode !== null ? savedCode : DEFAULT_HTML;
+        } catch (e) {
+          codeInput.value = DEFAULT_HTML;
+        }
+        onCodeChanged(true);
+      }
+
+      init();
+    })();
+  </script>
+</body>
+</html>
